@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermalDeath 3D Chip Simulator</title>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){}</script>
+<style>
+:root{color-scheme:dark;--c0:#080d18;--c1:#e8f0ff;--c2:#111b2d;--c3:#263751;--c4:#9aacc7;--c5:#081222;--c6:#30435f;--c7:#0a1424;--c8:#203b58;--c9:#572438;--c10:#203b4d;--c11:#7ce5ff;--c12:#a7b8d0;--c13:#17263b;--c14:#b8cbe4;--c15:#35d49a;--c16:#ff647c;--c17:#38d9ff;}
+:root[data-theme="light"]{color-scheme:light;--c0:#f2f5fa;--c1:#132033;--c2:#ffffff;--c3:#d5ddea;--c4:#4f607a;--c5:#ffffff;--c6:#b9c6d8;--c7:#f7f9fc;--c8:#dbe7f5;--c9:#f8d7df;--c10:#d8f0f7;--c11:#05677f;--c12:#55657d;--c13:#e9eff8;--c14:#2c3e58;--c15:#0a7a52;--c16:#b81e3c;--c17:#05789a;}
+header{position:relative}
+#themeBtn{position:absolute;right:4%;top:24px}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:var(--c0);
+    color:var(--c1);
+    font-family:Arial,sans-serif;
+}
+
+header{
+    padding:24px 4%;
+    background:var(--c2);
+    border-bottom:1px solid var(--c3);
+}
+
+h1{margin:0;font-size:26px}
+h1 span{color:var(--c17)}
+
+main{
+    max-width:1500px;
+    margin:auto;
+    padding:22px 4%;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:370px 1fr;
+    gap:18px;
+}
+
+.panel{
+    background:var(--c2);
+    border:1px solid var(--c3);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:16px;
+}
+
+h2{font-size:17px;margin-top:0}
+
+label{
+    display:block;
+    color:var(--c4);
+    font-size:12px;
+    margin:10px 0 4px;
+}
+
+input,select{
+    width:100%;
+    padding:9px;
+    background:var(--c5);
+    color:var(--c1);
+    border:1px solid var(--c6);
+    border-radius:7px;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.specs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:12px 0;
+}
+
+.spec{
+    background:var(--c7);
+    border:1px solid var(--c3);
+    padding:9px;
+    border-radius:8px;
+}
+
+.spec small{
+    display:block;
+    color:var(--c4);
+}
+
+.hotspot{
+    background:var(--c7);
+    border:1px solid var(--c6);
+    border-radius:9px;
+    padding:12px;
+    margin:10px 0;
+}
+
+.hothead{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+
+.hotgrid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+}
+
+button{
+    cursor:pointer;
+    padding:10px 13px;
+    border:0;
+    border-radius:7px;
+    font-weight:bold;
+}
+
+.primary{
+    background:#20c9ef;
+    color:#06101c;
+    width:100%;
+    margin-top:15px;
+}
+
+.secondary{
+    background:var(--c8);
+    color:var(--c1);
+}
+
+.danger{
+    background:var(--c9);
+    color:var(--c1);
+    padding:7px;
+}
+
+.pill{
+    color:var(--c11);
+    font-size:10px;
+    background:var(--c10);
+    padding:4px 7px;
+    border-radius:15px;
+}
+
+.note{
+    color:var(--c12);
+    font-size:11px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+.stat{
+    background:var(--c7);
+    border:1px solid var(--c3);
+    border-radius:8px;
+    padding:12px;
+}
+
+.stat small{color:var(--c4)}
+.stat strong{display:block;font-size:20px;margin-top:5px}
+
+.plot{
+    height:350px;
+    background:var(--c7);
+    border-radius:8px;
+}
+
+.plots{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.chart{
+    height:280px;
+}
+
+.status{
+    margin-top:12px;
+    padding:12px;
+    border-radius:8px;
+    background:var(--c13);
+    color:var(--c14);
+}
+
+.good{color:var(--c15)}
+.bad{color:var(--c16)}
+
+@media(max-width:1000px){
+    .grid{grid-template-columns:1fr}
+    .plots{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+li{margin-bottom:6px}
+@media(max-width:800px){.cards{grid-template-columns:1fr}}
+/* ===== ATTRACTIVE FRONT PAGE ===== */
+
+#intro {
+    max-width: 1150px;
+    padding-top: 35px;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 45px;
+    border: 1px solid #24506b;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 85% 40%, #124d6c 0%, transparent 35%),
+        linear-gradient(120deg, #0b1729, #102b43 65%, #071522);
+    box-shadow: 0 15px 45px rgba(0, 180, 230, 0.12);
+}
+
+.hero-content {
+    max-width: 650px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-tag {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    color: #71e7ff;
+    background: rgba(30, 190, 230, 0.13);
+    border: 1px solid rgba(80, 210, 255, 0.3);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+}
+
+.hero h2 {
+    font-size: clamp(35px, 5vw, 58px);
+    line-height: 1.05;
+    margin: 0 0 16px;
+    color: white;
+}
+
+.hero h2 span {
+    color: #38d9ff;
+}
+
+.hero p {
+    color: #bdcfe0;
+    line-height: 1.8;
+    font-size: 15px;
+    max-width: 570px;
+}
+
+.chip-art {
+    width: 210px;
+    height: 210px;
+    min-width: 210px;
+    border-radius: 28px;
+    border: 2px solid #39d9ff;
+    background:
+        linear-gradient(135deg, #183e5b, #071725);
+    box-shadow:
+        0 0 25px rgba(56, 217, 255, 0.45),
+        inset 0 0 35px rgba(56, 217, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-8deg);
+}
+
+.chip-core {
+    width: 115px;
+    height: 115px;
+    border: 2px solid #8af0ff;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #8af0ff;
+    font-weight: bold;
+    font-size: 20px;
+    background: #0b263b;
+    box-shadow: 0 0 25px rgba(56, 217, 255, 0.3);
+}
+
+.hero-button {
+    width: auto;
+    padding: 15px 30px;
+    margin-top: 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #20c9ef, #47e4c0);
+    color: #06101c;
+    box-shadow: 0 5px 22px rgba(32, 201, 239, 0.25);
+    transition: 0.25s;
+}
+
+.hero-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(32, 201, 239, 0.4);
+}
+
+.intro-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.intro-card {
+    background: var(--c2);
+    border: 1px solid var(--c3);
+    border-radius: 15px;
+    padding: 23px;
+    transition: 0.25s;
+}
+
+.intro-card:hover {
+    transform: translateY(-5px);
+    border-color: #28c9ed;
+}
+
+.intro-icon {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.intro-card h3 {
+    color: var(--c11);
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.intro-card p,
+.intro-card li {
+    color: var(--c4);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.intro-card ul,
+.intro-card ol {
+    padding-left: 19px;
+    margin-bottom: 0;
+}
+
+/* ===== PROJECT MESSAGE & CONTACT FOOTER ===== */
+.project-footer {
+    position: relative;
+    overflow: hidden;
+    margin: 30px auto 12px;
+    padding: 26px 30px;
+    max-width: 1000px;
+    text-align: center;
+    border: 1px solid rgba(56, 190, 225, 0.32);
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 8% 0%, rgba(35, 190, 225, 0.13), transparent 38%),
+        linear-gradient(135deg, var(--c2), rgba(20, 65, 85, 0.16));
+    box-shadow: 0 10px 30px rgba(0, 150, 200, 0.08);
+}
+
+.project-footer::before {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 4px;
+    margin: 0 auto 17px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #20c9ef, #47e4c0);
+}
+
+.project-note {
+    color: var(--c11);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.85;
+    letter-spacing: 0.1px;
+    margin: 0 auto 18px;
+    max-width: 900px;
+}
+
+.project-note strong {
+    color: #20bfe5;
+}
+
+.contact-note {
+    color: var(--c4);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 0 auto;
+}
+
+.contact-heading {
+    display: block;
+    color: var(--c11);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.contact-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 22px;
+}
+
+.contact-details a {
+    color: #20bfe5 !important;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.contact-details a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:750px) {
+    .project-footer {
+        padding: 22px 17px;
+    }
+    .project-note {
+        font-size: 14px;
+    }
+    .contact-note,
+    .contact-heading {
+        font-size: 14px;
+    }
+    .contact-details {
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+@media(max-width:750px) {
+    .hero {
+        padding: 28px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .chip-art {
+        width: 145px;
+        height: 145px;
+        min-width: 145px;
+        align-self: center;
+    }
+
+    .chip-core {
+        width: 85px;
+        height: 85px;
+        font-size: 15px;
+    }
+
+    .intro-cards {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button id="themeBtn" class="secondary" type="button" onclick="toggleTheme()">Light mode</button>
+    <h1>THERMAL<span>DEATH</span></h1>
+    <p>3D Semiconductor Chip Thermal Simulation</p>
+</header>
+
+<main id="intro">
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="hero-tag">
+                3D SEMICONDUCTOR THERMAL ANALYSIS
+            </div>
+
+            <h2>
+                Understand Heat.<br>
+                Predict <span>Failure.</span>
+            </h2>
+
+            <p>
+                Explore how heat travels through semiconductor chips.
+                Identify hotspots, analyse cooling performance and
+                estimate temperature limits using a 3D mathematical
+                thermal simulation.
+            </p>
+
+            <button class="hero-button"
+                    type="button"
+                    onclick="showPage(false)">
+                START SIMULATION &nbsp; →
+            </button>
+
+        </div>
+
+        <div class="chip-art">
+            <div class="chip-core">
+                THERMAL<br>CORE
+            </div>
+        </div>
+
+    </section>
+
+
+    <section class="intro-cards">
+
+        <div class="intro-card">
+            <div class="intro-icon">🌡️</div>
+            <h3>How It Works</h3>
+
+            <ol>
+                <li>The chip package is divided into a 15 × 15 × 15 grid.</li>
+                <li>Hotspots generate heat inside the chip.</li>
+                <li>The cooling system removes heat.</li>
+                <li>Temperature is calculated over time.</li>
+            </ol>
+        </div>
+
+
+        <div class="intro-card">
+            <div class="intro-icon">⚙️</div>
+            <h3>Customise Your Chip</h3>
+
+            <ul>
+                <li>Choose from 8 chip presets or use a custom chip.</li>
+                <li>Adjust power, dimensions and temperature limits.</li>
+                <li>Select passive, air or liquid cooling.</li>
+                <li>Configure multiple hotspots.</li>
+            </ul>
+        </div>
+
+
+        <div class="intro-card">
+            <div class="intro-icon">📊</div>
+            <h3>Analyse the Results</h3>
+
+            <ul>
+                <li>Peak and final chip temperatures.</li>
+                <li>3D temperature distribution.</li>
+                <li>Temperature versus time and depth graphs.</li>
+                <li>Threshold crossing and suggested solutions.</li>
+            </ul>
+        </div>
+
+    </section>
+
+
+    <section class="project-footer" aria-label="Project note and contact information">
+        <p class="project-note">
+            <strong>Built by 1st-year B.Tech students.</strong><br>
+            This project is a work in progress. Your feedback and suggestions will help us
+            refine our mathematical model, improve its accuracy, and work towards
+            closer alignment with industrial standards.
+        </p>
+
+        <div class="contact-note">
+            <span class="contact-heading">Have a suggestion or feedback?</span>
+            <div class="contact-details">
+                <span>Phone: <a href="tel:+918789929142">8789929142</a></span>
+                <span>Email: <a href="mailto:chakra12.apsbeas2@gmail.com">chakra12.apsbeas2@gmail.com</a></span>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+
+<main id="simulator" hidden>
+<button class="secondary" type="button" onclick="showPage(true)" style="margin-bottom:14px">← Back</button>
+
+<div class="grid">
+
+<section class="panel">
+
+<h2>Chip Configuration</h2>
+
+<label>Select Chip</label>
+<select id="chipSelect"></select>
+
+<div class="specs" id="chipSpecs"></div>
+
+<div class="row">
+
+<div>
+<label>Width (mm)</label>
+<input id="width" type="number" value="20">
+</div>
+
+<div>
+<label>Thickness (mm)</label>
+<input id="thickness" type="number" value="0.5">
+</div>
+
+<div>
+<label>Total Power (W)</label>
+<input id="power" type="number" value="125">
+</div>
+
+<div>
+<label>Threshold (°C)</label>
+<input id="threshold" type="number" value="100">
+</div>
+
+<div>
+<label>Ambient Temperature (°C)</label>
+<input id="ambient" type="number" value="25">
+</div>
+
+<div>
+<label>Cooling Method</label>
+<select id="coolingMode">
+<option value="passive">Passive Cooling</option>
+<option value="air" selected>Air Cooling</option>
+<option value="liquid">Liquid Cooling</option>
+</select>
+</div>
+
+<div>
+<label>Conductivity</label>
+<input id="conductivity" type="number" value="130">
+</div>
+
+<div>
+<label>Density</label>
+<input id="density" type="number" value="2330">
+</div>
+
+<div>
+<label>Specific Heat</label>
+<input id="specific_heat" type="number" value="700">
+</div>
+
+<div>
+<label>Operating Duration</label>
+<input id="duration" type="number" value="10" min="0.1" step="0.1">
+</div>
+
+<div>
+<label>Duration Unit</label>
+<select id="durationUnit">
+<option value="seconds" selected>Seconds</option>
+<option value="minutes">Minutes</option>
+<option value="hours">Hours</option>
+</select>
+</div>
+
+</div>
+
+<hr>
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>Component Hotspots</h2>
+<button class="secondary" onclick="addHotspot()">+ Add</button>
+</div>
+
+<p class="note">
+Built-in hotspot layouts are estimated examples, not verified manufacturer coordinates.
+You can edit, add or remove hotspots.
+</p>
+
+<div id="hotspotContainer"></div>
+
+<button class="primary" id="simulateBtn" onclick="runSimulation()">
+RUN 3D SIMULATION
+</button>
+
+<div id="message" class="status">
+Select a chip and run simulation.
+</div>
+
+</section>
+
+<section>
+
+<div class="panel">
+
+<h2>Thermal Analysis</h2>
+
+<div class="stats">
+
+<div class="stat">
+<small>Peak Temperature</small>
+<strong id="peak">— °C</strong>
+</div>
+
+<div class="stat">
+<small>Final Temperature</small>
+<strong id="final">— °C</strong>
+</div>
+
+<div class="stat">
+<small>Threshold Crossing</small>
+<strong id="crossing">—</strong>
+</div>
+
+<div class="stat">
+<small>Total Power</small>
+<strong id="totalPower">— W</strong>
+</div>
+
+</div>
+
+<div id="resultStatus" class="status">
+Waiting for results.
+</div>
+
+<div class="status">
+Ageing rate at the final temperature, compared with 70 °C:
+<b id="aging">—</b><br>
+<span class="note">Black’s equation, electromigration only, Ea = 0.7 eV, same current. This is not a predicted date of failure.</span>
+</div>
+
+<div id="solutions" class="status" style="display:none"></div>
+
+</div>
+
+<div class="panel">
+<h2>3D Temperature Distribution</h2>
+<div id="volumePlot" class="plot"></div>
+</div>
+
+<div class="plots">
+
+<div class="panel">
+<h2>Mid-plane Temperature</h2>
+<div id="midPlot" class="plot"></div>
+</div>
+
+<div class="panel">
+<h2>Top Surface Temperature</h2>
+<div id="topPlot" class="plot"></div>
+</div>
+
+<div class="panel">
+<h2>Temperature vs Time</h2>
+<div class="chart">
+<canvas id="timeChart"></canvas>
+</div>
+</div>
+
+<div class="panel">
+<h2>Temperature vs Depth</h2>
+<div class="chart">
+<canvas id="depthChart"></canvas>
+</div>
+</div>
+
+</div>
+
+</section>
+</div>
+</main>
+
+<script>
+
+let chipDatabase = {};
+let timeChart = null;
+let depthChart = null;
+let lastResult = null;
+
+const isLight = () => document.documentElement.dataset.theme === "light";
+const pick = (dark, light) => isLight() ? light : dark;
+
+const $ = id => document.getElementById(id);
+
+
+async function loadChips(){
+
+    try{
+
+        const response = await fetch("/api/chips");
+
+        if(!response.ok){
+            throw new Error("Unable to load chip database");
+        }
+
+        chipDatabase = await response.json();
+
+        $("chipSelect").innerHTML =
+            Object.entries(chipDatabase).map(([id,chip]) =>
+                `<option value="${id}">${chip.name}</option>`
+            ).join("") +
+            `<option value="custom">Custom Chip</option>`;
+
+        $("chipSelect").addEventListener("change",loadSelectedChip);
+
+        loadSelectedChip();
+
+    }catch(error){
+
+        showMessage(error.message,true);
+
+    }
+}
+
+
+function loadSelectedChip(){
+
+    const id = $("chipSelect").value;
+    const chip = chipDatabase[id];
+
+    $("hotspotContainer").innerHTML = "";
+
+    if(!chip){
+
+        $("width").value = 20;
+        $("thickness").value = 0.5;
+        $("power").value = 100;
+        $("threshold").value = 100;
+        $("conductivity").value = 130;
+        $("density").value = 2330;
+        $("specific_heat").value = 700;
+
+        $("chipSpecs").innerHTML =
+            `<div class="spec"><small>Mode</small><b>Custom Chip</b></div>`;
+
+        addHotspot({
+            name:"Custom Hotspot",
+            x:0,y:0,z:0.25,
+            radius:1,power:20
+        });
+
+        return;
+    }
+
+    $("width").value = chip.width;
+    $("thickness").value = chip.thickness;
+    $("power").value = chip.power;
+    $("threshold").value = chip.threshold;
+    $("conductivity").value = chip.conductivity;
+    $("density").value = chip.density;
+    $("specific_heat").value = chip.specific_heat;
+
+    $("chipSpecs").innerHTML = `
+        <div class="spec">
+            <small>Manufacturer</small>
+            <b>${chip.manufacturer}</b>
+        </div>
+        <div class="spec">
+            <small>Category</small>
+            <b>${chip.category}</b>
+        </div>
+        <div class="spec">
+            <small>Default Power</small>
+            <b>${chip.power} W</b>
+        </div>
+        <div class="spec">
+            <small>Geometry</small>
+            <b>Illustrative</b>
+        </div>
+    `;
+
+    // AUTOMATIC HOTSPOT LOADING
+
+    chip.hotspots.forEach(hotspot => {
+
+        addHotspot({
+            ...hotspot,
+            estimated:true
+        });
+
+    });
+
+}
+
+
+function addHotspot(h={}){
+
+    const defaults = {
+        name:"Custom Hotspot",
+        x:0,
+        y:0,
+        z:0.25,
+        radius:1,
+        power:10
+    };
+
+    h = {...defaults,...h};
+
+    const card = document.createElement("div");
+
+    card.className = "hotspot";
+
+    card.innerHTML = `
+
+        <div class="hothead">
+
+            <input class="h-name" value="${escapeHtml(h.name)}">
+
+            <div>
+                ${h.estimated ? '<span class="pill">ESTIMATED</span>' : ''}
+                <button class="danger" type="button">Remove</button>
+            </div>
+
+        </div>
+
+        <div class="hotgrid">
+
+            <div>
+                <label>X (mm)</label>
+                <input class="h-x" type="number" step="0.1" value="${h.x}">
+            </div>
+
+            <div>
+                <label>Y (mm)</label>
+                <input class="h-y" type="number" step="0.1" value="${h.y}">
+            </div>
+
+            <div>
+                <label>Z (mm)</label>
+                <input class="h-z" type="number" step="0.01" value="${h.z}">
+            </div>
+
+            <div>
+                <label>Radius (mm)</label>
+                <input class="h-radius" type="number" min="0.1" step="0.1" value="${h.radius}">
+            </div>
+
+            <div>
+                <label>Power (W)</label>
+                <input class="h-power" type="number" min="0" step="1" value="${h.power}">
+            </div>
+
+        </div>
+
+    `;
+
+    card.querySelector("button").addEventListener("click",()=>{
+        card.remove();
+    });
+
+    $("hotspotContainer").appendChild(card);
+
+}
+
+
+function escapeHtml(value){
+
+    return String(value).replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[char]));
+
+}
+
+
+function readHotspots(){
+
+    return [...document.querySelectorAll(".hotspot")].map(card=>({
+
+        name:card.querySelector(".h-name").value,
+
+        x:Number(card.querySelector(".h-x").value),
+
+        y:Number(card.querySelector(".h-y").value),
+
+        z:Number(card.querySelector(".h-z").value),
+
+        radius:Number(card.querySelector(".h-radius").value),
+
+        power:Number(card.querySelector(".h-power").value)
+
+    }));
+
+}
+
+
+function showMessage(message,error=false){
+
+    $("message").textContent = message;
+
+    $("message").className =
+        error ? "status bad" : "status";
+
+}
+
+
+function toSeconds(value,unit){
+    if(unit==="minutes") return value*60;
+    if(unit==="hours") return value*3600;
+    return value;
+}
+
+function formatTime(seconds){
+    const unit=$("durationUnit").value;
+    if(unit==="hours") return (seconds/3600).toFixed(3)+" h";
+    if(unit==="minutes") return (seconds/60).toFixed(2)+" min";
+    return seconds.toFixed(2)+" s";
+}
+
+
+async function runSimulation(){
+
+    const payload = {
+
+        width:Number($("width").value),
+        thickness:Number($("thickness").value),
+        power:Number($("power").value),
+        threshold:Number($("threshold").value),
+        ambient:Number($("ambient").value),
+
+        cooling_mode:$("coolingMode").value,
+
+        duration_seconds:toSeconds(
+            Number($("duration").value),
+            $("durationUnit").value
+        ),
+
+        conductivity:Number($("conductivity").value),
+        density:Number($("density").value),
+        specific_heat:Number($("specific_heat").value),
+
+        hotspots:readHotspots()
+
+    };
+
+    $("simulateBtn").disabled = true;
+
+    $("simulateBtn").textContent = "SIMULATING...";
+
+    showMessage("Solving 3D heat equation...");
+
+    try{
+
+        const response = await fetch("/simulate",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify(payload)
+
+        });
+
+        const result = await response.json();
+
+        if(!response.ok){
+            throw new Error(result.error || "Simulation failed");
+        }
+
+        renderResults(result);
+
+        showMessage(
+            `Simulation complete. Hotspot power: ${result.hotspot_power} W; background power: ${result.background_power} W.`
+        );
+
+    }catch(error){
+
+        showMessage(error.message,true);
+
+    }finally{
+
+        $("simulateBtn").disabled = false;
+
+        $("simulateBtn").textContent = "RUN 3D SIMULATION";
+
+    }
+
+}
+
+
+window.addEventListener("hashchange", () => applyPage());
+
+function applyPage(){
+    const intro = location.hash !== "#simulator";
+    $("intro").hidden = !intro;
+    $("simulator").hidden = intro;
+    window.scrollTo(0,0);
+    // Plots drawn while hidden or resized need a redraw.
+    if(!intro && lastResult) renderResults(lastResult);
+}
+
+function showPage(intro){
+    location.hash = intro ? "about" : "simulator";
+}
+
+function toggleTheme(){
+    const theme = isLight() ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    try{ localStorage.setItem("theme", theme); }catch(e){}
+    labelThemeButton();
+    if(lastResult) renderResults(lastResult);
+}
+
+function labelThemeButton(){
+    $("themeBtn").textContent = pick("Light mode", "Dark mode");
+}
+
+
+function renderResults(r){
+
+    lastResult = r;
+
+    $("peak").textContent = r.max_temperature+" °C";
+
+    $("final").textContent = r.final_max_temperature+" °C";
+
+    $("crossing").textContent =
+        r.crossing_time === null
+        ? "Not reached"
+        : formatTime(r.crossing_time);
+
+    $("totalPower").textContent = r.total_power+" W";
+
+    $("resultStatus").textContent =
+        r.status +
+        " | Hottest location: X "+r.hottest_location.x+
+        " mm, Y "+r.hottest_location.y+
+        " mm, Z "+r.hottest_location.z+" mm";
+
+    $("resultStatus").className =
+        "status "+(r.crossing_time===null?"good":"bad");
+
+
+    $("aging").textContent = r.aging_factor + "× as fast";
+
+    const tips = r.solutions || [];
+    const box = $("solutions");
+    box.style.display = tips.length ? "block" : "none";
+    box.innerHTML = "<b>Solutions</b><ul>" +
+        tips.map(t => `<li>${escapeHtml(t)}</li>`).join("") +
+        "</ul>";
+
+    const x = r.x;
+    const y = r.y;
+    const z = r.z;
+    const volume = r.temperature_volume;
+
+    const xs=[],ys=[],zs=[],colors=[];
+
+    for(let k=0;k<z.length;k++){
+
+        for(let j=0;j<y.length;j++){
+
+            for(let i=0;i<x.length;i++){
+
+                const temperature = volume[k][j][i];
+
+                if(temperature > Number($("ambient").value)+0.3){
+
+                    xs.push(x[i]);
+                    ys.push(y[j]);
+                    zs.push(z[k]);
+                    colors.push(temperature);
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+    Plotly.newPlot("volumePlot",[{
+
+        type:"scatter3d",
+        mode:"markers",
+
+        x:xs,
+        y:ys,
+        z:zs,
+
+        marker:{
+            size:3,
+            color:colors,
+            colorscale:"Turbo",
+            showscale:true,
+            colorbar:{title:"°C"}
+        }
+
+    }],{
+
+        paper_bgcolor:pick("#0a1424","#f7f9fc"),
+        plot_bgcolor:pick("#0a1424","#f7f9fc"),
+        font:{color:pick("#dceaff","#132033")},
+
+        scene:{
+            xaxis:{title:"X (mm)"},
+            yaxis:{title:"Y (mm)"},
+            zaxis:{title:"Z (mm)"},
+            bgcolor:pick("#0a1424","#f7f9fc")
+        },
+
+        margin:{l:0,r:0,t:10,b:0}
+
+    },{responsive:true});
+
+
+    function heatmap(id,map){
+
+        Plotly.newPlot(id,[{
+
+            type:"heatmap",
+            x:x,
+            y:y,
+            z:map,
+            colorscale:"Turbo",
+            colorbar:{title:"°C"}
+
+        }],{
+
+            paper_bgcolor:pick("#0a1424","#f7f9fc"),
+            plot_bgcolor:pick("#0a1424","#f7f9fc"),
+            font:{color:pick("#dceaff","#132033")},
+
+            margin:{l:45,r:10,t:5,b:35},
+
+            xaxis:{title:"X (mm)"},
+            yaxis:{title:"Y (mm)"}
+
+        },{responsive:true});
+
+    }
+
+    heatmap("midPlot",r.temperature_map);
+
+    heatmap("topPlot",r.top_surface_map);
+
+
+    if(timeChart)timeChart.destroy();
+
+    timeChart = new Chart($("timeChart"),{
+
+        type:"line",
+
+        data:{
+
+            labels:r.time.map(t=>formatTime(t)),
+
+            datasets:[{
+
+                label:"Maximum Temperature °C",
+                data:r.temperature_series,
+                borderColor:"#38d9ff",
+                backgroundColor:"#38d9ff22",
+                fill:true,
+                pointRadius:0
+
+            }]
+
+        },
+
+        options:chartOptions(
+            "Operating time ("+$("durationUnit").value+")",
+            "Temperature (°C)"
+        )
+
+    });
+
+
+    if(depthChart)depthChart.destroy();
+
+    depthChart = new Chart($("depthChart"),{
+
+        type:"line",
+
+        data:{
+
+            labels:r.z,
+
+            datasets:[{
+
+                label:"Temperature °C",
+                data:r.depth_profile,
+                borderColor:"#35d49a",
+                tension:0.2
+
+            }]
+
+        },
+
+        options:chartOptions("Depth (mm)","Temperature (°C)")
+
+    });
+
+}
+
+
+function chartOptions(xLabel,yLabel){
+
+    return {
+
+        responsive:true,
+        maintainAspectRatio:false,
+
+        plugins:{
+            legend:{
+                labels:{color:pick("#dceaff","#132033")}
+            }
+        },
+
+        scales:{
+
+            x:{
+                title:{
+                    display:true,
+                    text:xLabel,
+                    color:pick("#9aacc7","#4f607a")
+                },
+                ticks:{color:pick("#9aacc7","#4f607a")},
+                grid:{color:pick("#263751","#d5ddea")}
+            },
+
+            y:{
+                title:{
+                    display:true,
+                    text:yLabel,
+                    color:pick("#9aacc7","#4f607a")
+                },
+                ticks:{color:pick("#9aacc7","#4f607a")},
+                grid:{color:pick("#263751","#d5ddea")}
+            }
+
+        }
+
+    };
+
+}
+
+
+labelThemeButton();
+loadChips();
+applyPage();
+
+</script>
+
+</body>
+</html>
